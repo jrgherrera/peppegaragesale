@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // set by hand in the console to raise someone's limit
+    match /users/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // ponytail: sale id = owner uid enforces "1 sale" for free; real sale ids if a paid tier allows more
+    match /sales/{uid} {
+      function isOwner() { return request.auth != null && request.auth.uid == uid; }
+      function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+      function validSale(d) {
+        let fields = ['title', 'description', 'sinpe', 'iban', 'holderName', 'whatsapp', 'visibility', 'updatedAt'];
+        return d.keys().hasOnly(fields) && d.keys().hasAll(fields)
+          && str(d.title, 1, 80)
+          && str(d.description, 0, 1000)
+          && str(d.holderName, 1, 80)
+          && d.sinpe.matches('^([0-9]{8})?$')
+          && d.iban.matches('^(CR[0-9]{20})?$')
+          && (d.sinpe != '' || d.iban != '')
+          && d.whatsapp.matches('^[0-9]{8}$')
+          && d.visibility in ['public', 'private']
+          && d.updatedAt == request.time;
+      }
+
+      // no `list`: sales are reachable only by link
+      allow get: if isOwner() || resource.data.visibility == 'public';
+      allow create, update: if isOwner() && validSale(request.resource.data);
+
+      match /private/access {
+        allow read: if isOwner();
+        allow write: if isOwner()
+          && request.resource.data.keys().hasOnly(['code'])
+          && request.resource.data.code.matches('^[0-9]{6}$');
+      }
+
+      // item id is a slot number below the limit, so the limit holds even against batch writes
+      match /items/{slot} {
+        function itemLimit() {
+          let user = /databases/$(database)/documents/users/$(uid);
+          return exists(user) ? get(user).data.itemLimit : 20;
+        }
+        function validItem(d) {
+          let fields = ['title', 'description', 'price', 'condition', 'sold', 'photos', 'createdAt'];
+          return d.keys().hasOnly(fields) && d.keys().hasAll(fields)
+            && str(d.title, 1, 80)
+            && str(d.description, 0, 1000)
+            && d.price is int && d.price >= 0 && d.price <= 1000000000
+            && d.condition in ['Nuevo', 'Como nuevo', 'Buen estado', 'Usado', 'Para repuestos']
+            && d.sold is bool
+            && d.photos is list && d.photos.size() >= 1 && d.photos.size() <= 4;
+        }
+
+        allow read: if isOwner()
+          || get(/databases/$(database)/documents/sales/$(uid)).data.visibility == 'public';
+        allow create: if isOwner()
+          && exists(/databases/$(database)/documents/sales/$(uid))
+          && slot.matches('^(0|[1-9][0-9]{0,2})$') && int(slot) < itemLimit()
+          && validItem(request.resource.data)
+          && request.resource.data.createdAt == request.time;
+        allow update: if isOwner() && validItem(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner();
+      }
+    }
+  }
+}

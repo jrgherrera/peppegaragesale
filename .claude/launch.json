@@ -1,0 +1,32 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mockup",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "-e",
+        "require('http').createServer((q,s)=>{s.setHeader('content-type','text/html; charset=utf-8');s.end(require('fs').readFileSync('design/mockup.html'))}).listen(4173,'127.0.0.1')"
+      ],
+      "port": 4173
+    },
+    {
+      "name": "emulators",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "npm run build:emulator && npm run emulators"
+      ],
+      "port": 5000
+    },
+    {
+      "name": "app",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "npm run dev"
+      ],
+      "port": 5173
+    }
+  ]
+}

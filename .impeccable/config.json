@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "design/mockup.html"
+        ],
+        "createdAt": "2026-12-03T00:48:14.041Z",
+        "reason": "Agent triage: .photo is a full-bleed image frame; its only text is the price sticker, deliberately overlapping the photo edge"
+      }
+    ]
+  }
+}

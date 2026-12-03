@@ -1,0 +1,22 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // No public read: paths are guessable from the sale link.
+    // Visitors use the tokenized download URL stored on the item.
+    match /sales/{uid}/{slot}/{file} {
+      function isOwner() { return request.auth != null && request.auth.uid == uid; }
+      function itemLimit() {
+        return firestore.exists(/databases/(default)/documents/users/$(uid))
+          ? firestore.get(/databases/(default)/documents/users/$(uid)).data.itemLimit
+          : 20;
+      }
+
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner()
+        && slot.matches('^(0|[1-9][0-9]{0,2})$') && int(slot) < itemLimit()
+        && file.matches('^[0-3][.]jpg$')
+        && request.resource.size < 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+  }
+}

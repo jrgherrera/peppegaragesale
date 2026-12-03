@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="es-CR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peppe Garage Sale: maqueta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Shantell+Sans:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --piso:#e8eef0;      /* concrete floor of a cochera */
+  --papel:#fff;
+  --tinta:#182459;     /* permanent marker */
+  --tinta-2:#4a5578;
+  --linea:#c3ced6;
+  --sticker:#ffd60a;   /* price dot */
+  --vendido:#c9182f;   /* red dot = sold */
+  --whatsapp:#12703d;
+  --sign:'Shantell Sans',cursive;
+  --body:'Atkinson Hyperlegible Next',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--piso);color:var(--tinta);font:400 1.0625rem/1.5 var(--body);padding-bottom:4rem}
+h1,h2,h3{font-family:var(--sign);font-weight:800;line-height:1.1;text-wrap:balance}
+h1{font-size:2.25rem}
+h2{font-size:1.5rem}
+h3{font-size:1.125rem;font-weight:600}
+p{max-width:65ch}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+
+.wrap{max-width:68rem;margin:0 auto;padding:1.25rem 1rem}
+.narrow{max-width:34rem}
+.stack>*+*{margin-top:1rem}
+.muted{color:var(--tinta-2)}
+.small{font-size:.9375rem}
+.row{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:.5rem 1.25rem;border:2px solid var(--tinta);border-radius:10px;background:transparent;color:var(--tinta);font:700 1rem var(--body);text-decoration:none;cursor:pointer}
+.btn.primary{background:var(--tinta);color:#fff}
+.btn.wa{background:var(--whatsapp);border-color:var(--whatsapp);color:#fff}
+.btn.danger{border-color:var(--vendido);color:var(--vendido)}
+.btn.sm{min-height:40px;padding:.25rem .875rem;font-size:.9375rem}
+.btn.block{display:flex;width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* the price sticker: the one loud thing */
+.sticker{display:grid;place-content:center;text-align:center;white-space:nowrap;width:4.75rem;height:4.75rem;border-radius:50%;background:var(--sticker);color:var(--tinta);font:800 .9375rem/1 var(--sign);rotate:var(--giro,-7deg);box-shadow:0 1px 0 rgb(24 36 89/.35),0 3px 8px rgb(24 36 89/.22)}
+.sticker.sold{background:var(--vendido);color:#fff}
+.sticker.big{width:6.75rem;height:6.75rem;font-size:1.25rem}
+.sticker.long{font-size:.75rem}
+.sticker.big.long{font-size:1rem}
+
+/* visitor grid: photos sit straight on the floor, no card boxes */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.75rem .875rem;list-style:none}
+.item{display:block;text-decoration:none}
+.photo{position:relative;aspect-ratio:1;background:var(--papel);border-radius:4px}
+.photo svg{width:100%;height:100%;display:block;border-radius:inherit}
+.photo .sticker{position:absolute;right:-.25rem;bottom:-1.75rem}
+.item h3{margin-top:2.125rem;font-family:var(--body);font-weight:700;font-size:1rem;line-height:1.3}
+.item.is-sold .photo svg{filter:grayscale(1);opacity:.5}
+.stick .sticker{animation:stick .28s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i)*70ms)}
+@keyframes stick{from{scale:1.7;opacity:0}}
+
+.pay{background:var(--papel);border-radius:14px;padding:1.25rem}
+.pay dl>div{display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.875rem 0;border-bottom:1px solid var(--linea)}
+.pay dt{font-size:.9375rem;color:var(--tinta-2)}
+.pay dd{font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+.layout{display:grid;gap:2.5rem}
+.head{padding:1.5rem 0}
+.head h1+p{margin-top:.75rem}
+
+.hero-photo{max-width:34rem}
+.hero-photo .sticker{right:.5rem;bottom:-2rem}
+.thumbs{display:flex;gap:.5rem;margin-top:.75rem}
+.thumbs .photo{width:4rem;border:2px solid transparent}
+.thumbs .photo:first-child{border-color:var(--tinta)}
+
+/* forms */
+label,legend{display:block;font-weight:700;margin-bottom:.375rem}
+fieldset{border:0;min-width:0}
+input[type=text],input[type=tel],textarea{width:100%;min-height:48px;padding:.625rem .75rem;border:2px solid var(--linea);border-radius:10px;background:var(--papel);color:var(--tinta);font:400 1.0625rem var(--body)}
+textarea{min-height:7rem;resize:vertical}
+input:focus,textarea:focus{border-color:var(--tinta)}
+.hint{font-size:.875rem;color:var(--tinta-2);margin-top:.25rem}
+.money{position:relative}
+.money span{position:absolute;left:.875rem;top:50%;translate:0 -50%;font-weight:700}
+.money input[type=text]{padding-left:2rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chips label{margin:0;font-weight:600}
+.chips input{position:absolute;opacity:0}
+.chips span{display:flex;align-items:center;min-height:44px;padding:0 .875rem;border:2px solid var(--linea);border-radius:999px;background:var(--papel);cursor:pointer}
+.chips input:checked+span{border-color:var(--tinta);background:var(--tinta);color:#fff}
+.chips input:focus-visible+span{outline:3px solid var(--tinta);outline-offset:3px}
+.panelbox{background:var(--papel);border-radius:14px;padding:1.25rem}
+.code{font:800 2rem var(--sign);letter-spacing:.2em}
+input[type=text].code-in{font:800 2rem var(--sign);letter-spacing:.35em;text-align:center}
+input[type=text].code-in.bad{border-color:var(--vendido)}
+.alert{border:2px solid var(--vendido);border-radius:10px;background:var(--papel);padding:.75rem 1rem}
+.note{border-radius:10px;background:var(--sticker);padding:.875rem 1rem;font-weight:600}
+
+/* seller: 20 dots = 20 item slots */
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:.375rem;max-width:20rem;list-style:none}
+.dots li{aspect-ratio:1;border-radius:50%;border:2px dashed var(--linea)}
+.dots li.used{border:0;background:var(--sticker)}
+.dots li.gone{border:0;background:var(--vendido)}
+.list{list-style:none}
+.list li{display:grid;grid-template-columns:4rem 1fr auto;gap:.75rem;align-items:center;padding:.75rem 0;border-bottom:1px solid var(--linea)}
+.list strong{display:block;line-height:1.3}
+.drop{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.drop>*{aspect-ratio:1;border-radius:8px}
+.drop button{border:2px dashed var(--tinta-2);background:none;color:var(--tinta);font:700 .875rem var(--body);cursor:pointer}
+
+.skeleton .photo{background:#d5dee3}
+.skeleton .bar{height:1rem;width:70%;margin-top:1.25rem;border-radius:4px;background:#d5dee3}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-weight:700}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+
+section[data-screen]{display:none}
+section[data-screen].on{display:block}
+
+/* mockup-only screen picker, not part of the design */
+.picker{position:fixed;inset:auto 0 0 0;display:flex;gap:.5rem;align-items:center;justify-content:center;padding:.5rem;background:#222;color:#fff;font:400 .8125rem system-ui;z-index:9}
+.picker select{font:inherit;padding:.25rem}
+
+@media (min-width:52rem){
+  h1{font-size:3rem}
+  .grid{grid-template-columns:repeat(3,1fr);gap:2.5rem 1.5rem}
+  .layout{grid-template-columns:1fr 21rem;align-items:start}
+  .layout aside{position:sticky;top:1rem}
+  .layout.detail{grid-template-columns:34rem 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Placeholder drawings stand in for the seller's photos -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="bici" viewBox="0 0 100 100"><rect width="100" height="100" fill="#a9d6d0"/><g fill="none" stroke="#182459" stroke-width="3"><circle cx="27" cy="63" r="17"/><circle cx="73" cy="63" r="17"/><path d="M27 63 42 40h24L50 63H27M42 40l8 23M66 40l7 23M38 33h9M66 40l-3-10h8"/></g></symbol>
+  <symbol id="licuadora" viewBox="0 0 100 100"><rect width="100" height="100" fill="#f3c9b8"/><path d="M33 18h34l-6 44H39z" fill="#fff" opacity=".85"/><path d="M36 62h28l5 24H31z" fill="#182459"/><circle cx="50" cy="75" r="4" fill="#ffd60a"/></symbol>
+  <symbol id="sillon" viewBox="0 0 100 100"><rect width="100" height="100" fill="#d9d3ee"/><path d="M28 28h44v34H28z" fill="#2f6b57"/><path d="M18 46h12v18h40V46h12v32H18z" fill="#3f8a70"/><path d="M24 78v8M76 78v8" stroke="#182459" stroke-width="4"/></symbol>
+  <symbol id="lampara" viewBox="0 0 100 100"><rect width="100" height="100" fill="#bcd3ee"/><path d="M36 18h28l9 24H27z" fill="#fff4c2"/><path d="M50 42v40M34 84h32" stroke="#182459" stroke-width="4"/></symbol>
+  <symbol id="libros" viewBox="0 0 100 100"><rect width="100" height="100" fill="#e9e2c8"/><path d="M24 28h11v54H24z" fill="#8a3b4c"/><path d="M37 36h13v46H37z" fill="#2f5d8a"/><path d="M52 24h9v58h-9z" fill="#2f6b57"/><path d="m64 34 11-3 12 49-11 3z" fill="#b5701e"/></symbol>
+  <symbol id="olla" viewBox="0 0 100 100"><rect width="100" height="100" fill="#c9e0b9"/><path d="M26 42h48v30q0 10-10 10H36q-10 0-10-10z" fill="#fff"/><path d="M24 36h52v6H24zM45 29h10v7H45z" fill="#182459"/><circle cx="50" cy="66" r="5" fill="#c9182f"/></symbol>
+</svg>
+
+<!-- 1. Landing -->
+<section data-screen="inicio">
+  <div class="wrap narrow stack" style="padding-top:3rem">
+    <p style="font:800 1.25rem var(--sign)">Peppe Garage Sale</p>
+    <div class="row" style="gap:.25rem;margin-bottom:1.5rem" aria-hidden="true">
+      <span class="sticker big" style="--giro:-9deg">₡5 000</span>
+      <span class="sticker big" style="--giro:6deg;translate:0 .75rem">₡12 000</span>
+      <span class="sticker big sold" style="--giro:-3deg">Vendido</span>
+    </div>
+    <h1>Venda lo que ya no usa con un solo enlace</h1>
+    <p>Suba las fotos, ponga los precios y mande el enlace por WhatsApp. Quien lo abra no necesita crear cuenta.</p>
+    <a class="btn primary block" href="#panel-vacio">Entrar con Google</a>
+    <p class="small muted">Gratis: una venta con hasta 20 artículos.</p>
+  </div>
+</section>
+
+<!-- 2. Visitor: sale -->
+<section data-screen="venta">
+  <div class="wrap">
+    <header class="head">
+      <h1>Nos mudamos: venta de garaje en Moravia</h1>
+      <p>Todo funciona y está probado. Se retira el sábado 12 de diciembre, de 9 a 3.</p>
+    </header>
+    <div class="layout">
+      <ul class="grid stick" id="grid"></ul>
+      <aside class="pay">
+        <h2>Cómo pagar</h2>
+        <dl>
+          <div><span><dt>SINPE Móvil</dt><dd>8888-0000</dd></span><button class="btn sm" data-copy="88880000">Copiar</button></div>
+          <div><span><dt>Cuenta IBAN, Banco Nacional</dt><dd>CR00 0000 0000 0000 0000 00</dd></span><button class="btn sm" data-copy="CR00000000000000000000">Copiar</button></div>
+          <div><span><dt>A nombre de</dt><dd>María Pérez Solano</dd></span></div>
+        </dl>
+        <p class="small muted" style="margin:.875rem 0">Escriba antes de pagar para confirmar que el artículo sigue disponible.</p>
+        <a class="btn wa block" href="#venta">Escribir por WhatsApp</a>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Visitor: item -->
+<section data-screen="articulo">
+  <div class="wrap">
+    <a class="back" href="#venta">Volver a la venta</a>
+    <div class="layout detail">
+      <div class="hero-photo">
+        <div class="photo"><svg><use href="#bici"/></svg><span class="sticker big">₡65 000</span></div>
+        <div class="thumbs" style="margin-top:2.5rem" aria-label="Más fotos">
+          <div class="photo"><svg><use href="#bici"/></svg></div>
+          <div class="photo"><svg viewBox="20 40 40 40"><use href="#bici" width="100" height="100"/></svg></div>
+        </div>
+      </div>
+      <div class="stack">
+        <h1>Bicicleta montañera aro 26</h1>
+        <p><strong>Buen estado</strong></p>
+        <p>21 velocidades, frenos nuevos. Tiene rayones en el marco. Incluye inflador.</p>
+        <a class="btn wa block" href="#articulo">Preguntar por WhatsApp</a>
+        <p class="small muted">Se abre WhatsApp con un mensaje listo sobre este artículo.</p>
+        <a class="btn block" href="#venta">Ver cómo pagar</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-screen="articulo-vendido">
+  <div class="wrap">
+    <a class="back" href="#venta">Volver a la venta</a>
+    <div class="layout detail">
+      <div class="hero-photo item is-sold">
+        <div class="photo"><svg><use href="#libros"/></svg><span class="sticker big sold">Vendido</span></div>
+      </div>
+      <div class="stack" style="margin-top:1rem">
+        <h1>Colección de libros de cocina</h1>
+        <p>Este artículo ya se vendió.</p>
+        <a class="btn primary block" href="#venta">Ver lo que queda</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Private sale gate -->
+<section data-screen="codigo">
+  <form class="wrap narrow stack" style="padding-top:3rem" onsubmit="location.hash='venta';return false">
+    <h1>Esta venta es privada</h1>
+    <p>Ingrese el código de 6 dígitos que le dio la persona que vende.</p>
+    <div><label for="c1">Código</label><input class="code-in" id="c1" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+    <button class="btn primary block">Ver la venta</button>
+  </form>
+</section>
+
+<section data-screen="codigo-error">
+  <form class="wrap narrow stack" style="padding-top:3rem" onsubmit="location.hash='venta';return false">
+    <h1>Esta venta es privada</h1>
+    <p>Ingrese el código de 6 dígitos que le dio la persona que vende.</p>
+    <div><label for="c2">Código</label><input class="code-in bad" id="c2" type="text" value="123450" aria-invalid="true" aria-describedby="c2e"></div>
+    <p class="alert" id="c2e" role="alert">Ese código no abre esta venta. Revíselo o pídalo de nuevo.</p>
+    <button class="btn primary block">Ver la venta</button>
+  </form>
+</section>
+
+<section data-screen="codigo-bloqueado">
+  <div class="wrap narrow stack" style="padding-top:3rem">
+    <h1>Demasiados intentos</h1>
+    <p class="alert" role="alert">Se bloqueó la entrada a esta venta por varios códigos incorrectos. Pruebe de nuevo en 15 minutos.</p>
+    <button class="btn primary block" disabled>Ver la venta</button>
+  </div>
+</section>
+
+<!-- 5. Seller: first visit -->
+<section data-screen="panel-vacio">
+  <div class="wrap narrow stack">
+    <div class="topbar"><span>Mi venta</span><a class="back" href="#inicio">Salir</a></div>
+    <h1>Empiece por los datos de la venta</h1>
+    <p class="muted">Después agrega los artículos.</p>
+    <form class="stack" onsubmit="location.hash='panel';return false">
+      <div><label for="t">Título</label><input id="t" type="text" placeholder="Nos mudamos: venta de garaje"></div>
+      <div><label for="d">Descripción</label><textarea id="d" placeholder="Cuándo y dónde se retira, qué hay"></textarea></div>
+      <h2 style="padding-top:.5rem">Cómo le pagan</h2>
+      <p class="small muted">Complete SINPE, cuenta IBAN o ambos.</p>
+      <div><label for="s">SINPE Móvil</label><input id="s" type="tel" inputmode="numeric" placeholder="8888-8888"></div>
+      <div><label for="i">Cuenta IBAN</label><input id="i" type="text" placeholder="CR00 0000 0000 0000 0000 00"></div>
+      <div><label for="n">A nombre de</label><input id="n" type="text"></div>
+      <div><label for="w">WhatsApp para consultas</label><input id="w" type="tel" inputmode="numeric" placeholder="8888-8888"></div>
+      <button class="btn primary block">Crear venta</button>
+    </form>
+  </div>
+</section>
+
+<!-- 6. Seller: dashboard -->
+<section data-screen="panel">
+  <div class="wrap">
+    <div class="topbar"><span>Mi venta</span><a class="back" href="#inicio">Salir</a></div>
+    <header class="head">
+      <h1>Nos mudamos: venta de garaje en Moravia</h1>
+      <p>Todo funciona y está probado. Se retira el sábado 12 de diciembre, de 9 a 3.</p>
+      <div class="row" style="margin-top:1rem">
+        <button class="btn primary" data-copy="https://ejemplo.web.app/v/abc">Compartir enlace</button>
+        <a class="btn" href="#venta">Ver como visitante</a>
+        <a class="btn" href="#panel-vacio">Editar datos</a>
+      </div>
+    </header>
+    <div class="layout">
+      <div class="stack" data-items></div>
+      <aside class="panelbox stack">
+        <fieldset>
+          <legend>Quién puede verla</legend>
+          <div class="chips">
+            <label><input type="radio" name="vis" value="publica" checked><span>Pública</span></label>
+            <label><input type="radio" name="vis" value="privada"><span>Privada</span></label>
+          </div>
+        </fieldset>
+        <p class="small" data-vis="publica">Cualquier persona con el enlace ve la venta y los datos de pago.</p>
+        <div class="stack" data-vis="privada" hidden>
+          <p class="small">Además del enlace piden este código. Envíelo aparte, solo a quien quiera.</p>
+          <p class="code">482 913</p>
+          <div class="row">
+            <button class="btn sm" data-copy="482913">Copiar</button>
+            <button class="btn sm">Cambiar código</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section data-screen="panel-lleno">
+  <div class="wrap narrow stack">
+    <div class="topbar"><span>Mi venta</span><a class="back" href="#inicio">Salir</a></div>
+    <div class="stack" data-items="20"></div>
+  </div>
+</section>
+
+<!-- 7. Seller: item form -->
+<section data-screen="editar">
+  <div class="wrap narrow">
+    <a class="back" href="#panel">Volver a mi venta</a>
+    <form class="stack" onsubmit="location.hash='panel';return false">
+      <h1>Editar artículo</h1>
+      <fieldset>
+        <legend>Fotos</legend>
+        <div class="drop">
+          <div class="photo"><svg><use href="#bici"/></svg></div>
+          <button type="button">Agregar foto</button>
+        </div>
+        <p class="hint">Hasta 4. La primera es la portada.</p>
+      </fieldset>
+      <div><label for="at">Nombre</label><input id="at" type="text" value="Bicicleta montañera aro 26"></div>
+      <div><label for="ap">Precio</label><div class="money"><span aria-hidden="true">₡</span><input id="ap" type="text" inputmode="numeric" value="65 000"></div></div>
+      <fieldset>
+        <legend>Estado</legend>
+        <div class="chips">
+          <label><input type="radio" name="e"><span>Nuevo</span></label>
+          <label><input type="radio" name="e"><span>Como nuevo</span></label>
+          <label><input type="radio" name="e" checked><span>Buen estado</span></label>
+          <label><input type="radio" name="e"><span>Usado</span></label>
+          <label><input type="radio" name="e"><span>Para repuestos</span></label>
+        </div>
+      </fieldset>
+      <div><label for="ad">Descripción</label><textarea id="ad">21 velocidades, frenos nuevos. Tiene rayones en el marco. Incluye inflador.</textarea></div>
+      <button class="btn primary block">Guardar artículo</button>
+      <button type="button" class="btn block">Marcar como vendido</button>
+      <button type="button" class="btn danger block">Eliminar artículo</button>
+    </form>
+  </div>
+</section>
+
+<!-- 8. Loading and not found -->
+<section data-screen="cargando">
+  <div class="wrap skeleton" aria-busy="true" aria-label="Cargando la venta">
+    <ul class="grid" style="margin-top:6rem">
+      <li><div class="photo"></div><div class="bar"></div></li><li><div class="photo"></div><div class="bar"></div></li>
+      <li><div class="photo"></div><div class="bar"></div></li><li><div class="photo"></div><div class="bar"></div></li>
+    </ul>
+  </div>
+</section>
+
+<section data-screen="error">
+  <div class="wrap narrow stack" style="padding-top:3rem">
+    <h1>No se pudo abrir la venta</h1>
+    <p>Revise su conexión a internet y pruebe de nuevo. Si sigue igual, pida el enlace otra vez a quien se lo mandó.</p>
+    <button class="btn primary">Probar de nuevo</button>
+  </div>
+</section>
+
+<div class="picker">
+  <label for="pick" style="margin:0;font-weight:400">Pantalla de la maqueta</label>
+  <select id="pick"></select>
+</div>
+
+<script>
+const items = [
+  ['bici','Bicicleta montañera aro 26',65000,'Buen estado'],
+  ['licuadora','Licuadora de vidrio',15000,'Como nuevo'],
+  ['sillon','Sillón de lectura',140000,'Usado'],
+  ['lampara','Lámpara de pie',12000,'Buen estado'],
+  ['libros','Colección de libros de cocina',8000,'Usado',true],
+  ['olla','Olla arrocera',9000,'Nuevo'],
+];
+const colones = n => '₡' + n.toLocaleString('es-CR');
+const pic = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+const tilt = [-7,5,-3,8,-5,4];
+
+document.getElementById('grid').innerHTML = items.map(([id,name,price,state,sold],i) => `
+  <li><a class="item${sold?' is-sold':''}" href="#${sold?'articulo-vendido':'articulo'}">
+    <div class="photo">${pic(id)}<span class="sticker${sold?' sold':price>=100000?' long':''}" style="--giro:${tilt[i]}deg;--i:${i}">${sold?'Vendido':colones(price)}</span></div>
+    <h3>${name}</h3><p class="small muted">${state}</p>
+  </a></li>`).join('');
+
+document.querySelectorAll('[data-items]').forEach(box => {
+  const used = Number(box.dataset.items) || items.length, full = used >= 20;
+  const rows = Array.from({length: used}, (_,i) => items[i % items.length]);
+  const dots = Array.from({length: 20}, (_,i) => `<li class="${i>=used?'':rows[i][4]?'gone':'used'}"></li>`).join('');
+  box.innerHTML = `
+    <h2>Artículos</h2>
+    <ul class="dots" aria-hidden="true">${dots}</ul>
+    <p>${used} de 20 usados. Amarillo disponible, rojo vendido.</p>
+    ${full ? '<p class="note">Llegó al límite gratis de 20 artículos. Elimine uno para agregar otro.</p>' : ''}
+    ${full ? '<button class="btn primary block" disabled>Agregar artículo</button>' : '<a class="btn primary block" href="#editar">Agregar artículo</a>'}
+    <ul class="list">${rows.map(([id,name,price,,sold]) => `
+      <li><div class="photo">${pic(id)}</div>
+        <span><strong>${name}</strong><span class="small muted">${colones(price)}${sold?', vendido':''}</span></span>
+        <a class="btn sm" href="#editar">Editar</a></li>`).join('')}</ul>`;
+});
+
+document.querySelectorAll('[name=vis]').forEach(r => r.onchange = () =>
+  document.querySelectorAll('[data-vis]').forEach(el => el.hidden = el.dataset.vis !== r.value));
+
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => {
+  navigator.clipboard?.writeText(b.dataset.copy).catch(() => {});
+  const label = b.textContent;
+  b.textContent = 'Copiado';
+  setTimeout(() => b.textContent = label, 1500);
+});
+
+const names = {inicio:'Inicio',venta:'Visitante: venta',articulo:'Visitante: artículo','articulo-vendido':'Visitante: vendido',codigo:'Venta privada','codigo-error':'Código incorrecto','codigo-bloqueado':'Bloqueado','panel-vacio':'Vendedor: crear venta',panel:'Vendedor: panel','panel-lleno':'Vendedor: límite lleno',editar:'Vendedor: artículo',cargando:'Cargando',error:'Error'};
+const pick = document.getElementById('pick');
+pick.innerHTML = Object.entries(names).map(([k,v]) => `<option value="${k}">${v}</option>`).join('');
+pick.onchange = () => location.hash = pick.value;
+const show = () => {
+  const id = names[location.hash.slice(1)] ? location.hash.slice(1) : 'venta';
+  document.querySelectorAll('[data-screen]').forEach(s => s.classList.toggle('on', s.dataset.screen === id));
+  pick.value = id;
+  scrollTo(0,0);
+};
+addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>
