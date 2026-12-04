@@ -33,6 +33,10 @@ npm run test:emu         # security rules and functions (stop the emulators firs
 
 The link preview function loads the page from `https://<project-id>.web.app`, so keep the default Hosting site.
 
+## Later deploys
+
+A push to `main` runs the tests and then deploys ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)). It signs in to Google Cloud with Workload Identity Federation and reads these GitHub Actions variables: `GCP_WIF_PROVIDER`, `GCP_SERVICE_ACCOUNT` and the `VITE_FIREBASE_*` values from `.env.example`.
+
 ## Raise a seller's item limit
 
 In the Firestore console create `users/{uid}` with the number field `itemLimit`.
