@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { Link } from 'react-router'
 import { signOut } from 'firebase/auth'
 import { auth } from '../firebase'
-import { getSeller, saveSale, setCode } from '../data'
+import { DURATIONS, getSeller, saveSale, setCode } from '../data'
 import type { Item, Sale } from '../data'
 import { CopyButton, LoadError, Loading } from '../ui'
 import { formatPrice, newCode, parseIban, parsePhone } from '../validate'
@@ -57,7 +57,7 @@ export function Panel({ uid }: { uid: string }) {
       </header>
       <div className="layout">
         <Items items={data.items} limit={data.limit} />
-        <Privacy uid={uid} sale={sale} code={data.code} reload={load} />
+        <Privacy uid={uid} sale={sale} code={data.code} hours={data.hours} deadline={data.deadline} reload={load} />
       </div>
     </main>
   )
@@ -105,7 +105,9 @@ function Items({ items, limit }: { items: Item[]; limit: number }) {
   )
 }
 
-function Privacy({ uid, sale, code, reload }: { uid: string; sale: Sale; code: string; reload: () => Promise<void> }) {
+function Privacy({ uid, sale, code, hours, deadline, reload }: {
+  uid: string; sale: Sale; code: string; hours: number; deadline: number | null; reload: () => Promise<void>
+}) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -143,8 +145,24 @@ function Privacy({ uid, sale, code, reload }: { uid: string; sale: Sale; code: s
             <p className="code">{code.slice(0, 3)} {code.slice(3)}</p>
             <div className="row">
               <CopyButton value={code} />
-              <button className="btn sm" disabled={busy} onClick={() => run(() => setCode(uid, newCode()))}>Cambiar código</button>
+              <button className="btn sm" disabled={busy} onClick={() => run(() => setCode(uid, newCode(), hours))}>Cambiar código</button>
             </div>
+            <fieldset disabled={busy}>
+              <legend>Vence</legend>
+              <div className="chips">
+                {DURATIONS.map(([value, label]) => (
+                  <label key={value}>
+                    {/* onClick, not onChange: tapping the selected one restarts the timer */}
+                    <input type="radio" name="duration" checked={hours === value} readOnly
+                      onClick={() => run(() => setCode(uid, code, value))} />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            {deadline && (deadline > Date.now()
+              ? <p className="small">Vence el {new Date(deadline).toLocaleString('es-CR', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</p>
+              : <p className="note">El código venció. Elija un tiempo para reactivarlo.</p>)}
           </div>
         )}
       {error && <p className="alert" role="alert">{error}</p>}

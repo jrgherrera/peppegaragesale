@@ -1,6 +1,6 @@
 # Peppe Garage Sale
 
-A seller signs in with Google, lists up to 20 items and shares one link. Visitors browse without an account and write on WhatsApp. A sale is public (anyone with the link) or private (link plus a 6-digit code).
+A seller signs in with Google, lists up to 20 items and shares one link. Visitors browse without an account and write on WhatsApp. A sale is public (anyone with the link) or private (link plus a 6-digit code). The code can be limited to 1 hour, 24 hours or 3 days.
 
 Design notes: [docs/superpowers/specs/2026-12-02-garage-sale-design.md](docs/superpowers/specs/2026-12-02-garage-sale-design.md)
 
