@@ -2,7 +2,7 @@ import { test, before, after, beforeEach } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing'
 import type { RulesTestEnvironment } from '@firebase/rules-unit-testing'
-import { collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, Timestamp, updateDoc, writeBatch } from 'firebase/firestore'
 import { deleteObject, getBytes, ref, uploadBytes } from 'firebase/storage'
 
 let env: RulesTestEnvironment
@@ -49,6 +49,20 @@ test('owner creates their own sale and code; others cannot', async () => {
   await assertSucceeds(setDoc(doc(db, 'sales/ana/private/access'), { code: '123456' }))
   await assertFails(setDoc(doc(other().firestore(), 'sales/ana'), sale()))
   await assertFails(setDoc(doc(anon().firestore(), 'sales/ana'), sale()))
+})
+
+test('the code timer has a fixed shape and starts at server time', async () => {
+  const access = doc(owner().firestore(), 'sales/ana/private/access')
+  const code = '123456'
+  for (const hours of [1, 24, 72]) await assertSucceeds(setDoc(access, { code, hours, startedAt: serverTimestamp() }))
+  await assertSucceeds(setDoc(access, { code }))
+  for (const bad of [
+    { code, hours: 2, startedAt: serverTimestamp() },
+    { code, hours: 24 },
+    { code, startedAt: serverTimestamp() },
+    { code, hours: 24, startedAt: Timestamp.fromMillis(Date.now() + 86_400_000) },
+    { code, hours: 24, startedAt: serverTimestamp(), extra: 1 },
+  ]) await assertFails(setDoc(access, bad))
 })
 
 test('sale is validated', async () => {

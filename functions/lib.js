@@ -15,7 +15,10 @@ export async function openSale(db, saleId, code, now = Date.now()) {
     const prev = attempts.data()
     const live = prev && now - prev.windowStart < WINDOW_MS ? prev : { fails: 0, windowStart: now }
     if (live.fails >= MAX_FAILS) return 'locked'
-    if (sale.exists && access.data()?.code === code) return 'ok'
+    if (sale.exists && access.data()?.code === code) {
+      const { hours, startedAt } = access.data()
+      return hours && now >= startedAt.toMillis() + hours * 3_600_000 ? 'expired' : 'ok'
+    }
     // missing sales get no counter doc, so random ids cannot fill the database
     if (sale.exists) tx.set(attemptsRef, { fails: live.fails + 1, windowStart: live.windowStart })
     return 'wrong'

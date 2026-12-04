@@ -16,6 +16,7 @@ export const openPrivateSale = onCall(async ({ data }) => {
   }
   const { status, sale, items } = await openSale(getFirestore(), saleId, code)
   if (status === 'locked') throw new HttpsError('resource-exhausted', 'Demasiados intentos')
+  if (status === 'expired') throw new HttpsError('failed-precondition', 'Código vencido')
   if (status === 'wrong') throw new HttpsError('permission-denied', 'Código incorrecto')
   return { sale, items }
 })
