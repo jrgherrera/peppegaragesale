@@ -20,7 +20,7 @@ export function Visitor() {
     try {
       const result = await visitSale(saleId, code)
       if (result.status === 'ok' && code) sessionStorage.setItem(key, code)
-      else if (result.status === 'wrong') sessionStorage.removeItem(key)
+      else if (result.status === 'wrong' || result.status === 'expired') sessionStorage.removeItem(key)
       setVisit(result)
     } catch {
       setFailed(true)
@@ -49,7 +49,7 @@ export function Visitor() {
   return <ItemView saleId={saleId} sale={sale} item={item} />
 }
 
-function CodeGate({ status, busy, onCode }: { status: 'private' | 'wrong' | 'blocked'; busy: boolean; onCode: (code: string) => void }) {
+function CodeGate({ status, busy, onCode }: { status: 'private' | 'wrong' | 'expired' | 'blocked'; busy: boolean; onCode: (code: string) => void }) {
   const [code, setCode] = useState('')
 
   function submit(event: FormEvent) {
@@ -76,6 +76,7 @@ function CodeGate({ status, busy, onCode }: { status: 'private' | 'wrong' | 'blo
           onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
       </div>
       {status === 'wrong' && <p className="alert" role="alert">Ese código no abre esta venta. Revíselo o pídalo de nuevo.</p>}
+      {status === 'expired' && <p className="alert" role="alert">Este código ya venció.</p>}
       <button className="btn primary block" disabled={busy || code.length < 6}>{busy ? 'Revisando…' : 'Ver la venta'}</button>
     </form>
   )

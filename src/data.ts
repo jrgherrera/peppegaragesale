@@ -6,6 +6,8 @@ import { db, functions, storage } from './firebase'
 import { freePhotoNumbers, newCode } from './validate'
 
 export const FREE_LIMIT = 20
+// hours a private code lasts; 0 = no limit. firestore.rules allows the same values
+export const DURATIONS = [[1, '1 hora'], [24, '24 horas'], [72, '3 días'], [0, 'Sin límite']] as const
 export const CONDITIONS = ['Nuevo', 'Como nuevo', 'Buen estado', 'Usado', 'Para repuestos'] as const
 
 export type Sale = {
@@ -38,11 +40,14 @@ export async function getSeller(uid: string) {
     getDoc(doc(db, 'users', uid)),
     getDoc(accessRef(uid)),
   ])
+  const hours = (access.data()?.hours as number | undefined) ?? 0
   return {
     sale: (sale.data() as Sale | undefined) ?? null,
     items,
     limit: (user.data()?.itemLimit as number | undefined) ?? FREE_LIMIT,
     code: (access.data()?.code as string | undefined) ?? '',
+    hours,
+    deadline: hours ? (access.data()!.startedAt.toMillis() as number) + hours * 3_600_000 : null,
   }
 }
 
@@ -54,7 +59,9 @@ export async function saveSale(uid: string, sale: Sale, isNew: boolean) {
   await batch.commit()
 }
 
-export const setCode = (uid: string, code: string) => setDoc(accessRef(uid), { code })
+// every write restarts the timer
+export const setCode = (uid: string, code: string, hours: number) =>
+  setDoc(accessRef(uid), hours ? { code, hours, startedAt: serverTimestamp() } : { code })
 
 export async function saveItem(
   uid: string,
@@ -90,7 +97,7 @@ const deletePhotos = (uid: string, slot: string, photos: Photo[]) =>
 
 export type Visit =
   | { status: 'ok'; sale: Sale; items: Item[] }
-  | { status: 'private' | 'wrong' | 'blocked' | 'missing' }
+  | { status: 'private' | 'wrong' | 'expired' | 'blocked' | 'missing' }
 
 export async function visitSale(saleId: string, code: string | null): Promise<Visit> {
   try {
@@ -107,6 +114,7 @@ export async function visitSale(saleId: string, code: string | null): Promise<Vi
   } catch (error) {
     const reason = (error as { code?: string }).code
     if (reason === 'functions/permission-denied') return { status: 'wrong' }
+    if (reason === 'functions/failed-precondition') return { status: 'expired' }
     if (reason === 'functions/resource-exhausted') return { status: 'blocked' }
     throw error
   }

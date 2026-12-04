@@ -48,6 +48,27 @@ test('parallel guesses cannot slip past the limit', async () => {
   assert.equal(results.filter((r) => r.status === 'wrong').length, 10)
 })
 
+const HOUR = 60 * MIN
+const timed = () => db.doc('sales/ana/private/access').set({ code: '123456', hours: 1, startedAt: new Date(0) })
+
+test('a timed code opens until its deadline, then is expired', async () => {
+  await timed()
+  assert.equal((await openSale(db, 'ana', '123456', HOUR - 1)).status, 'ok')
+  assert.deepEqual(await openSale(db, 'ana', '123456', HOUR), { status: 'expired' })
+})
+
+test('after the deadline a wrong code is still just wrong, and the right one does not count as a failure', async () => {
+  await timed()
+  for (let i = 0; i < 20; i++) assert.equal((await openSale(db, 'ana', '123456', HOUR)).status, 'expired')
+  assert.equal((await openSale(db, 'ana', '000000', HOUR)).status, 'wrong')
+})
+
+test('lockout wins over expired', async () => {
+  await timed()
+  for (let i = 0; i < 10; i++) await openSale(db, 'ana', '000000', HOUR)
+  assert.equal((await openSale(db, 'ana', '123456', HOUR)).status, 'locked')
+})
+
 test('link preview escapes seller text and replaces the default tags', () => {
   const html = '<head><!--og--><meta property="og:title" content="x"><!--/og--></head>'
   const out = injectMeta(html, { title: '"><script>alert(1)</script>', description: "a & b's $& $1", image: 'https://x/y.jpg?a=1&b=2' })

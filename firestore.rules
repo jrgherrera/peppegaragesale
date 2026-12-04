@@ -30,9 +30,16 @@ service cloud.firestore {
 
       match /private/access {
         allow read: if isOwner();
-        allow write: if isOwner()
-          && request.resource.data.keys().hasOnly(['code'])
-          && request.resource.data.code.matches('^[0-9]{6}$');
+        // startedAt must be server time, so the seller's phone clock never decides the deadline
+        function validAccess(d) {
+          return d.code.matches('^[0-9]{6}$')
+            && (d.keys().hasOnly(['code'])
+              || (d.keys().hasOnly(['code', 'hours', 'startedAt'])
+                && d.keys().hasAll(['hours', 'startedAt'])
+                && d.hours in [1, 24, 72]
+                && d.startedAt == request.time));
+        }
+        allow write: if isOwner() && validAccess(request.resource.data);
       }
 
       // item id is a slot number below the limit, so the limit holds even against batch writes
