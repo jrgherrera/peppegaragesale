@@ -101,13 +101,15 @@ input[type=text].code-in.bad{border-color:var(--vendido)}
 .list{list-style:none}
 .list li{display:grid;grid-template-columns:4rem 1fr auto;gap:.75rem;align-items:center;padding:.75rem 0;border-bottom:1px solid var(--linea)}
 .list strong{display:block;line-height:1.3}
+.list li>.row{grid-column:2/-1}
 .drop{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
 .drop>*{aspect-ratio:1;border-radius:8px}
 
 .skeleton .photo{background:#d5dee3}
 .skeleton .bar{height:1rem;width:70%;margin-top:1.25rem;border-radius:4px;background:#d5dee3}
 
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-weight:700}
+html{scroll-padding-top:4rem} /* keeps #pagar and focused fields out from under the header */
+.topbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.25rem max(1rem,(100% - 66rem)/2);background:var(--papel);border-bottom:1px solid var(--linea);font-weight:700}
 .back{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 
 /* app additions to the mockup styles */
@@ -140,7 +142,7 @@ button.photo{padding:0;cursor:pointer}
   h1{font-size:3rem}
   .grid{grid-template-columns:repeat(3,1fr);gap:2.5rem 1.5rem}
   .layout{grid-template-columns:1fr 21rem;align-items:start}
-  .layout aside{position:sticky;top:1rem}
+  .layout aside{position:sticky;top:4.5rem}
   .layout.detail{grid-template-columns:34rem 1fr}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}

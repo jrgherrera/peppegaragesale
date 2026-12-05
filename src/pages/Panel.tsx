@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router'
-import { signOut } from 'firebase/auth'
-import { auth } from '../firebase'
 import { DURATIONS, getSeller, saveSale, setCode } from '../data'
 import type { Item, Sale } from '../data'
-import { CopyButton, LoadError, Loading } from '../ui'
+import { CopyButton, LoadError, Loading, Share } from '../ui'
 import { formatPrice, newCode, parseIban, parsePhone } from '../validate'
 
 type Seller = Awaited<ReturnType<typeof getSeller>>
@@ -24,17 +22,9 @@ export function Panel({ uid }: { uid: string }) {
   if (!data) return <Loading />
 
   const { sale } = data
-  const topbar = (
-    <div className="topbar">
-      <span>Mi venta</span>
-      <button className="back" onClick={() => signOut(auth)}>Salir</button>
-    </div>
-  )
-
   if (!sale || editing) {
     return (
       <main className="wrap narrow stack">
-        {topbar}
         <h1>{sale ? 'Datos de la venta' : 'Empiece por los datos de la venta'}</h1>
         {!sale && <p className="muted">Después agrega los artículos.</p>}
         <SaleForm uid={uid} sale={sale} onSaved={async () => { await load(); setEditing(false); scrollTo(0, 0) }} />
@@ -45,35 +35,24 @@ export function Panel({ uid }: { uid: string }) {
 
   return (
     <main className="wrap">
-      {topbar}
       <header className="head">
         <h1>{sale.title}</h1>
         <p className="pre">{sale.description}</p>
         <div className="row actions">
-          <Share url={`${location.origin}/v/${uid}`} title={sale.title} />
+          <Share url={`${location.origin}/v/${uid}`} title={sale.title} className="btn primary">Compartir enlace</Share>
           <Link className="btn" to={`/v/${uid}`}>Ver como visitante</Link>
           <button className="btn" onClick={() => setEditing(true)}>Editar datos</button>
         </div>
       </header>
       <div className="layout">
-        <Items items={data.items} limit={data.limit} />
+        <Items uid={uid} items={data.items} limit={data.limit} />
         <Privacy uid={uid} sale={sale} code={data.code} hours={data.hours} deadline={data.deadline} reload={load} />
       </div>
     </main>
   )
 }
 
-function Share({ url, title }: { url: string; title: string }) {
-  if (!navigator.share) return <CopyButton className="btn primary" value={url}>Copiar enlace</CopyButton>
-  return (
-    // a dismissed share sheet rejects; nothing to report
-    <button className="btn primary" onClick={() => navigator.share({ title, url }).catch(() => {})}>
-      Compartir enlace
-    </button>
-  )
-}
-
-function Items({ items, limit }: { items: Item[]; limit: number }) {
+function Items({ uid, items, limit }: { uid: string; items: Item[]; limit: number }) {
   const full = items.length >= limit
   return (
     <section className="stack">
@@ -97,7 +76,10 @@ function Items({ items, limit }: { items: Item[]; limit: number }) {
               <strong>{item.title}</strong>
               <span className="small muted">{formatPrice(item.price)}{item.sold && ', vendido'}</span>
             </span>
-            <Link className="btn sm" to={`/panel/articulo/${item.slot}`} aria-label={`Editar ${item.title}`}>Editar</Link>
+            <div className="row">
+              <Share url={`${location.origin}/v/${uid}/${item.slot}`} title={item.title} className="btn sm" label={`Compartir ${item.title}`}>Compartir</Share>
+              <Link className="btn sm" to={`/panel/articulo/${item.slot}`} aria-label={`Editar ${item.title}`}>Editar</Link>
+            </div>
           </li>
         ))}
       </ul>
