@@ -31,7 +31,7 @@ export function Home({ signedIn }: { signedIn: boolean }) {
       <h1>Venda lo que ya no usa con un solo enlace</h1>
       <p>Suba las fotos, ponga los precios y mande el enlace por WhatsApp. Quien lo abra no necesita crear cuenta.</p>
       {signedIn
-        ? <Link className="btn primary block" to="/panel">Ir a mi venta</Link>
+        ? <Link className="btn primary block" to="/panel">Ir a Mi Garage</Link>
         : <button className="btn primary block" onClick={signIn}>Entrar con Google</button>}
       {error && <p className="alert" role="alert">{error}</p>}
       <p className="small muted">Gratis: una venta con hasta {FREE_LIMIT} artículos.</p>

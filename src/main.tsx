@@ -22,7 +22,7 @@ function App() {
     <>
       {user && (
         <header className="topbar">
-          <Link className="back" to="/panel">Mi venta</Link>
+          <Link className="back" to="/panel">Mi Garage</Link>
           <button className="back" onClick={() => signOut(auth)}>Salir</button>
         </header>
       )}
