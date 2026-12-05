@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { visitSale } from '../data'
 import type { Item, Sale, Visit } from '../data'
-import { CopyButton, formatIban, formatSinpe, LoadError, Loading, Sticker } from '../ui'
+import { CopyButton, formatIban, formatSinpe, LoadError, Loading, Share, Sticker } from '../ui'
 import { formatPrice, whatsappUrl } from '../validate'
 
 export function Visitor() {
@@ -169,6 +169,7 @@ function ItemView({ saleId, sale, item }: { saleId: string; sale: Sale; item?: I
                 <p className="small muted">Se abre WhatsApp con un mensaje listo sobre este artículo.</p>
                 <Link className="btn block" to={`/v/${saleId}#pagar`}>Ver cómo pagar</Link>
               </>}
+          <Share url={`${location.origin}/v/${saleId}/${item.slot}`} title={item.title} className="btn block">Compartir artículo</Share>
         </div>
       </div>
     </main>

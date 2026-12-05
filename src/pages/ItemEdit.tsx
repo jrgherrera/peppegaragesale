@@ -28,7 +28,7 @@ export function ItemEdit({ uid }: { uid: string }) {
     return (
       <main className="wrap narrow stack page">
         <p className="note">Llegó al límite gratis de {data.limit} artículos. Elimine uno para agregar otro.</p>
-        <Link className="btn primary block" to="/panel">Volver a mi venta</Link>
+        <Link className="btn primary block" to="/panel">Volver a Mi Garage</Link>
       </main>
     )
   }
@@ -93,7 +93,7 @@ function Form({ uid, slot, item }: { uid: string; slot: string; item?: Item }) {
 
   return (
     <main className="wrap narrow">
-      <Link className="back" to="/panel">Volver a mi venta</Link>
+      <Link className="back" to="/panel">Volver a Mi Garage</Link>
       <form className="stack" onSubmit={submit} noValidate>
         <h1>{item ? 'Editar artículo' : 'Nuevo artículo'}</h1>
         <fieldset disabled={busy}>

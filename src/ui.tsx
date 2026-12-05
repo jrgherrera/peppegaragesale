@@ -12,7 +12,7 @@ export function Sticker({ item, index = 0, big = false }: { item: Item; index?: 
   return <span className={['sticker', item.sold && 'sold', big && 'big', size].filter(Boolean).join(' ')} style={style}>{text}</span>
 }
 
-export function CopyButton({ value, children = 'Copiar', className = 'btn sm' }: { value: string; children?: string; className?: string }) {
+export function CopyButton({ value, children = 'Copiar', className = 'btn sm', label }: { value: string; children?: string; className?: string; label?: string }) {
   const [done, setDone] = useState(false)
   async function copy() {
     try {
@@ -23,7 +23,17 @@ export function CopyButton({ value, children = 'Copiar', className = 'btn sm' }:
       prompt('Copie este texto', value)
     }
   }
-  return <button type="button" className={className} onClick={copy}>{done ? 'Copiado' : children}</button>
+  return <button type="button" className={className} aria-label={done ? undefined : label} onClick={copy}>{done ? 'Copiado' : children}</button>
+}
+
+export function Share({ url, title, children, className = 'btn', label }: { url: string; title: string; children: string; className?: string; label?: string }) {
+  if (!navigator.share) return <CopyButton className={className} value={url} label={label}>Copiar enlace</CopyButton>
+  return (
+    // a dismissed share sheet rejects; nothing to report
+    <button type="button" className={className} aria-label={label} onClick={() => navigator.share({ title, url }).catch(() => {})}>
+      {children}
+    </button>
+  )
 }
 
 export const Loading = () => (
